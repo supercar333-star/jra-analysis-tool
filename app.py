@@ -11,6 +11,9 @@ st.title("🏇 JRA予想分析ダッシュボード")
 def load_data():
     df = pd.read_csv("JRA_予想分析_軽量版.csv", encoding="utf-8-sig")
     
+    # ★追加：完全に重複している行をここで自動的に1つにまとめる（削除する）
+    df = df.drop_duplicates()
+    
     # 数値計算のためにデータ型を変換
     df['着順_数値'] = pd.to_numeric(df['着順_数値'], errors='coerce')
     df['人気'] = pd.to_numeric(df['人気'], errors='coerce')
@@ -61,7 +64,7 @@ def calc_stats_and_style(data, group_col):
         
     data = data.copy()
     
-    # 払戻計算用：自分が1着の時だけ単勝払戻を、3着以内の時だけ複勝払戻を取得（高速化版）
+    # 払戻計算用：自分が1着の時だけ単勝払戻を、3着以内の時だけ複勝払戻を取得
     data['実_単勝払戻'] = np.where(data['着順_数値'] == 1, data['単勝払戻'], 0)
     data['実_複勝払戻'] = np.where(data['着順_数値'] <= 3, data['複勝払戻'], 0)
     
